@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: "Anu@2222"
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: "fastapi_db"
+      MYSQL_USER: "anu"
+      MYSQL_PASSWORD: "Anu@2222"
+    ports:
+      - "3366:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pAnu@2222"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  fast_app:
+    build: .
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_USER: anu
+      MYSQL_PASSWORD: "Anu@2222"
+      MYSQL_DATABASE: fastapi_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
